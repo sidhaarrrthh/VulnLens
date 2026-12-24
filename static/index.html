@@ -1,0 +1,549 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VulnLens | Security Dashboard</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
+</head>
+
+<body>
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">V</div>
+            <div>
+                <h2>VulnLens</h2>
+                <small>SECURITY OPERATIONS</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <button class="nav-item active" data-view="overview">▦ Overview</button>
+            <button class="nav-item" data-view="findings">⌕ Vulnerabilities</button>
+            <button class="nav-item" data-view="uploads">⇧ Scanner Uploads</button>
+            <button class="nav-item" data-view="assets">▤ Assets</button>
+            <button class="nav-item" data-view="ai">✳ AI Analysis</button>
+            <button class="nav-item" data-view="patterns">⌘ Patterns</button>
+            <button class="nav-item" data-view="rescan">↻ Rescan Comparison</button>
+            <button class="nav-item" data-view="settings">⚙ Risk Settings</button>
+            <button class="nav-item" data-view="reports">⇩ Reports</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="status-dot"></span> LOCAL INSTANCE
+            <small>©2026 VulnLens</small>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">SECURITY WORKSPACE</span>
+                <h1 id="page-title">Overview</h1>
+            </div>
+
+            <div class="top-actions">
+                <span class="connection-status">
+                    <span class="status-dot"></span> API Connected
+                </span>
+                <button class="btn" id="refresh-btn">↻ Refresh</button>
+                <button class="btn primary" id="quick-upload">＋ Upload Scan</button>
+            </div>
+        </header>
+
+        <!-- GLOBAL NOTIFICATION -->
+        <div id="notice" class="notice hidden"></div>
+
+        <!-- OVERVIEW -->
+        <section class="view active" id="view-overview">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Vulnerability Posture</h2>
+                    <p>Unified visibility across imported security scanner findings.</p>
+                </div>
+                <span id="intel-status" class="muted">Checking threat intelligence...</span>
+            </div>
+
+            <div class="metrics">
+                <div class="metric">
+                    <span>TOTAL FINDINGS</span>
+                    <h2 id="m-total">—</h2>
+                    <small>Normalized vulnerabilities</small>
+                </div>
+
+                <div class="metric critical">
+                    <span>CRITICAL</span>
+                    <h2 id="m-critical">—</h2>
+                    <small>Urgent review required</small>
+                </div>
+
+                <div class="metric high">
+                    <span>HIGH</span>
+                    <h2 id="m-high">—</h2>
+                    <small>Prioritize remediation</small>
+                </div>
+
+                <div class="metric">
+                    <span>AFFECTED ASSETS</span>
+                    <h2 id="m-assets">—</h2>
+                    <small>Distinct identified assets</small>
+                </div>
+            </div>
+
+            <div class="two-column">
+
+                <div class="panel severity-panel">
+                    <div class="severity-header">
+                        <div>
+                            <h3>Severity Distribution</h3>
+                            <p>Breakdown of normalized security findings</p>
+                        </div>
+                        <span class="severity-total" id="severity-total">
+                            0 Findings
+                        </span>
+                    </div>
+
+                    <div class="severity-bar" id="severity-bar">
+                        <div class="severity-segment critical"></div>
+                        <div class="severity-segment high"></div>
+                        <div class="severity-segment medium"></div>
+                        <div class="severity-segment low"></div>
+                        <div class="severity-segment info"></div>
+                    </div>
+
+                    <div class="severity-grid">
+
+                        <div class="severity-item">
+                            <div class="severity-label">
+                                <span class="severity-dot critical"></span>
+                                <span>Critical</span>
+                            </div>
+                            <strong id="severity-critical">0</strong>
+                            <small id="severity-critical-pct">0%</small>
+                        </div>
+
+                        <div class="severity-item">
+                            <div class="severity-label">
+                                <span class="severity-dot high"></span>
+                                <span>High</span>
+                            </div>
+                            <strong id="severity-high">0</strong>
+                            <small id="severity-high-pct">0%</small>
+                        </div>
+
+                        <div class="severity-item">
+                            <div class="severity-label">
+                                <span class="severity-dot medium"></span>
+                                <span>Medium</span>
+                            </div>
+                            <strong id="severity-medium">0</strong>
+                            <small id="severity-medium-pct">0%</small>
+                        </div>
+
+                        <div class="severity-item">
+                            <div class="severity-label">
+                                <span class="severity-dot low"></span>
+                                <span>Low</span>
+                            </div>
+                            <strong id="severity-low">0</strong>
+                            <small id="severity-low-pct">0%</small>
+                        </div>
+
+                        <div class="severity-item">
+                            <div class="severity-label">
+                                <span class="severity-dot info"></span>
+                                <span>Info</span>
+                            </div>
+                            <strong id="severity-info">0</strong>
+                            <small id="severity-info-pct">0%</small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>Highest Risk Findings</h3>
+                    <p>Prioritized using technical and asset context</p>
+                    <div id="priority-list">
+                        No findings loaded.
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent Findings</h3>
+                        <p>Highest priority vulnerabilities</p>
+                    </div>
+                    <button class="text-btn" data-go="findings">View all →</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>FINDING</th>
+                                <th>ASSET</th>
+                                <th>SEVERITY</th>
+                                <th>CVSS</th>
+                                <th>RISK SCORE</th>
+                                <th>SCANNER</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-body">
+                            <tr><td colspan="6">No findings loaded.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- FINDINGS -->
+        <section class="view" id="view-findings">
+            <div class="section-heading">
+                <div>
+                    <h2>Vulnerability Findings</h2>
+                    <p>Normalized results from imported security scanners.</p>
+                </div>
+                <button class="btn primary" data-go="uploads">＋ Import Findings</button>
+            </div>
+
+            <div class="filters">
+                <input id="finding-search" type="search"
+                       placeholder="Search title, CVE, asset or scanner...">
+
+                <select id="severity-filter">
+                    <option value="">All Severities</option>
+                    <option>Critical</option>
+                    <option>High</option>
+                    <option>Medium</option>
+                    <option>Low</option>
+                    <option>Info</option>
+                </select>
+
+                <select id="tool-filter">
+                    <option value="">All Scanners</option>
+                </select>
+            </div>
+
+            <div class="panel">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>RISK</th>
+                                <th>FINDING</th>
+                                <th>ASSET</th>
+                                <th>SEVERITY</th>
+                                <th>CVSS</th>
+                                <th>CVE</th>
+                                <th>SCANNER</th>
+                                <th>INTELLIGENCE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="findings-body">
+                            <tr><td colspan="8">No findings loaded.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <p id="finding-count" class="muted">0 findings</p>
+        </section>
+
+        <!-- UPLOADS -->
+        <section class="view" id="view-uploads">
+            <div class="section-heading">
+                <div>
+                    <h2>Scanner Uploads</h2>
+                    <p>Import vulnerability reports from multiple security tools.</p>
+                </div>
+            </div>
+
+            <div class="panel upload-panel">
+                <h2>⇧</h2>
+                <h3>Upload Scanner Reports</h3>
+                <p>Choose one or more supported scanner files.</p>
+
+                <label class="drop-zone" id="drop-zone">
+                    <input type="file" id="file-input" multiple
+                           accept=".json,.xml,.csv,.sarif,.txt">
+
+                    <strong>Choose files or drag them here</strong>
+                    <small>Nmap XML · Trivy JSON · ZAP JSON · SARIF · CSV</small>
+                </label>
+
+                <div class="upload-actions">
+                    <span id="selected-files">No files selected</span>
+                    <button class="btn primary" id="upload-btn" disabled>
+                        Upload Files
+                    </button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-heading">
+                    <h3>Imported Sources</h3>
+                    <button class="btn danger" id="clear-btn">Clear All</button>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>FILE</th>
+                                <th>FORMAT</th>
+                                <th>FINDINGS</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sources-body">
+                            <tr><td colspan="5">No sources uploaded.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ASSETS -->
+        <section class="view" id="view-assets">
+            <div class="section-heading">
+                <div>
+                    <h2>Asset Context</h2>
+                    <p>Business context helps prioritize vulnerabilities.</p>
+                </div>
+                <button class="btn primary" id="save-assets">Save Assets</button>
+            </div>
+
+            <div class="panel">
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ASSET</th>
+                                <th>EXPOSURE</th>
+                                <th>CRITICALITY</th>
+                                <th>DATA CLASSIFICATION</th>
+                                <th>OWNER</th>
+                            </tr>
+                        </thead>
+                        <tbody id="assets-body">
+                            <tr><td colspan="5">No assets discovered.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI ANALYSIS -->
+        <section class="view" id="view-ai">
+            <div id="ai-notice" class="notice hidden" aria-live="polite"></div>
+
+            <div class="section-heading">
+                <div>
+                    <h2>AI-Assisted Analysis</h2>
+                    <p>Plain-language vulnerability explanations and remediation guidance.</p>
+                </div>
+                <button class="btn primary" id="run-ai">✳ Analyze Findings</button>
+            </div>
+
+            <div class="panel">
+                <h3 id="ai-job-title">AI Analysis Status</h3>
+                <p id="ai-job-status">No analysis job running.</p>
+                <div class="progress-track">
+                    <div id="ai-progress"></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Analysis Results</h3>
+                <div id="ai-results">No analysis results yet.</div>
+            </div>
+        </section>
+
+        <!-- PATTERNS -->
+        <section class="view" id="view-patterns">
+            <div class="section-heading">
+                <div>
+                    <h2>Recurring Vulnerability Patterns</h2>
+                    <p>Identify repeated weaknesses across imported findings.</p>
+                </div>
+                <button class="btn primary" id="summarize-patterns">
+                    Generate Summary
+                </button>
+            </div>
+
+            <div class="panel">
+                <h3>Pattern Overview</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>PATTERN</th>
+                                <th>OCCURRENCES</th>
+                                <th>SEVERITY</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patterns-body">
+                            <tr><td colspan="3">No pattern data.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>AI Pattern Summary</h3>
+                <p id="pattern-status" class="muted">Not generated</p>
+                <div id="pattern-summary">No summary available.</div>
+            </div>
+        </section>
+
+        <!-- RESCAN -->
+        <section class="view" id="view-rescan">
+            <div class="section-heading">
+                <div>
+                    <h2>Rescan Comparison</h2>
+                    <p>Compare current findings against a saved baseline.</p>
+                </div>
+                <div>
+                    <button class="btn" id="load-baseline">Load Baseline</button>
+                    <button class="btn primary" id="save-baseline">Save Baseline</button>
+                    <input type="file" id="baseline-file" accept=".json" hidden>
+                </div>
+            </div>
+
+            <div class="panel" id="baseline-info">
+                No baseline saved.
+            </div>
+
+            <div class="metrics three">
+                <div class="metric"><span>FIXED</span><h2 id="r-fixed">—</h2></div>
+                <div class="metric"><span>NEW</span><h2 id="r-new">—</h2></div>
+                <div class="metric"><span>PERSISTING</span><h2 id="r-persisting">—</h2></div>
+            </div>
+
+            <div class="panel">
+                <h3>Comparison Details</h3>
+                <p id="rescan-progress">Save a baseline to begin.</p>
+                <div id="rescan-details"></div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+            <div class="section-heading">
+                <div>
+                    <h2>Risk Configuration</h2>
+                    <p>Configure risk weights and AI settings.</p>
+                </div>
+                <button class="btn primary" id="save-settings">Save Settings</button>
+            </div>
+
+            <div class="two-column">
+                <div class="panel">
+                    <h3>Risk Scoring Weights</h3>
+                    <p class="muted">Adjust the relative influence of scoring factors.</p>
+                    <div id="weights-form"></div>
+                    <button class="btn" id="reset-weights">Reset Defaults</button>
+                </div>
+
+                <div class="panel">
+                    <h3>AI and Intelligence</h3>
+
+                    <label class="field-label">
+                        Ollama URL
+                        <input id="ollama-url" type="url">
+                    </label>
+
+                    <label class="field-label">
+                        Model
+                        <input id="model-name" type="text">
+                    </label>
+
+                    <label class="field-label">
+                        Top findings to analyze
+                        <input id="top-n" type="number" min="1" max="30">
+                    </label>
+
+                    <label class="field-label">
+                        Timeout (seconds)
+                        <input id="timeout" type="number" min="30" max="1800">
+                    </label>
+
+                    <label class="toggle">
+                        <input id="use-intel" type="checkbox">
+                        Enable CISA KEV and EPSS lookups
+                    </label>
+
+                    <p id="models-list" class="muted">Ollama models not checked.</p>
+                    <button class="btn" id="check-models">Check Ollama Models</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS -->
+        <section class="view" id="view-reports">
+            <div class="section-heading">
+                <div>
+                    <h2>Reports and Exports</h2>
+                    <p>Export findings and vulnerability assessment results.</p>
+                </div>
+            </div>
+
+            <div class="two-column">
+                <div class="panel">
+                    <h3>Assessment Report</h3>
+                    <p>Management-friendly Markdown report.</p>
+                    <a class="btn primary" href="/api/export/report.md">Download Report</a>
+                </div>
+
+                <div class="panel">
+                    <h3>Findings CSV</h3>
+                    <p>Export normalized findings as a spreadsheet.</p>
+                    <a class="btn" href="/api/export/findings.csv">Download CSV</a>
+                </div>
+
+                <div class="panel">
+                    <h3>Findings JSON</h3>
+                    <p>Export structured findings and available AI results.</p>
+                    <a class="btn" href="/api/export/findings.json">Download JSON</a>
+                </div>
+
+                <div class="panel">
+                    <h3>Baseline JSON</h3>
+                    <p>Download the saved baseline snapshot.</p>
+                    <a class="btn" href="/api/export/baseline.json">Download Baseline</a>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            VulnLens · AI-assisted Vulnerability Management
+        </footer>
+    </main>
+</div>
+
+<!-- FINDING DETAILS -->
+<dialog id="finding-dialog">
+    <form method="dialog">
+        <button class="dialog-close">×</button>
+    </form>
+    <div id="finding-detail"></div>
+</dialog>
+
+</body>
+</html>
